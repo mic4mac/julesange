@@ -25,7 +25,8 @@ header p{margin:6px 0 0}
 main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
 #songs{display:grid;gap:4px}
 #songs button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;font-size:19px;padding:9px 16px}
-#songs button:hover{background:#ffffff1c}
+#songs a{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:9px 16px;border-radius:10px;color:inherit;font-size:19px;font-weight:700;text-decoration:none}
+#songs a:hover,#songs button:hover{background:#ffffff1c}
 #songs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #songs small{font-weight:500;font-size:14px;white-space:nowrap}
 #panel{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;color-scheme:light;--sun:var(--red)}
@@ -676,7 +677,7 @@ const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%
 const dur=(s,sel)=>mmss(build(s,sel).end);
 const verseDur=s=>{const h=build(s,[0]).heads[0];return mmss(h.end-h.t)};
 function home(){
-  $('songs').innerHTML=SONGS.map(s=>`<button data-id="${s.id}" aria-pressed="${s==cur}"><span>${s.t}</span><small>${all(s).length} ${s.rounds?'runder':'vers'} · ${dur(s,all(s))}</small></button>`).join('');
+  $('songs').innerHTML=SONGS.map(s=>`<button data-id="${s.id}" aria-pressed="${s==cur}"><span>${s.t}</span><small>${all(s).length} ${s.rounds?'runder':'vers'} · ${dur(s,all(s))}</small></button>`).join('')+'<a href="https://www.youtube.com/watch?v=r-MxKAeJcsM" target="_blank" rel="noopener"><span>Julefred (Mumle)</span><small>åbner YouTube</small></a>';
   const sel=pick(cur),n=all(cur).length;
   $('title').textContent=cur.t;$('by').textContent=cur.by;
   const P=cur.rounds?[['1 runde',[0]],['2 runder',[0,1]],['3 runder',[0,1,2]],['4 runder',[0,1,2,3]]]
