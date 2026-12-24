@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Rundt om træet</title>
+<meta name="claude:search" content="Dansk julekaraoke til tv: 11 klassiske julesange og salmer med musik og tekst, der lyser op stavelse for stavelse. Vælg sang, vers, tempo og toneart til dansen om juletræet. Rødt og hvidt udseende med flettet julehjerte.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Young+Serif&display=swap">
+<style>
+:root{color-scheme:dark;--red:#a50f1e;--deep:#7c0914;--paper:#fff8f1;--ink:#3a070c;--sun:#ffd45c;--fir:#12503a}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--red);color:var(--paper);font:500 17px/1.45 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;background:#ffffff24}
+button:hover{background:#ffffff3d}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+.wrap{max-width:1320px;margin:auto;padding:24px clamp(16px,3vw,40px) 40px}
+header{display:flex;align-items:center;gap:20px;margin-bottom:22px}
+header svg{width:84px;flex:none}
+h1{font-size:clamp(32px,4.4vw,52px)}
+header p{margin:6px 0 0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+#songs{display:grid;gap:4px}
+#songs button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;font-size:19px;padding:9px 16px}
+#songs button:hover{background:#ffffff1c}
+#songs button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#songs small{font-weight:500;font-size:14px;white-space:nowrap}
+#panel{background:var(--paper);color:var(--ink);border-radius:18px;padding:26px;color-scheme:light;--sun:var(--red)}
+#panel h2{font-size:clamp(26px,2.8vw,36px)}
+#panel button,#panel select{background:#3a070c14}
+#panel button:hover{background:#3a070c26}
+#by{margin:6px 0 16px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#verses{display:grid;gap:4px;margin:14px 0;max-height:min(44vh,430px);overflow:auto}
+#panel #verses button{display:flex;gap:14px;align-items:center;text-align:left;font-weight:500;background:none;padding:6px 10px;color:#6d4447}
+#verses b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #b98d8f}
+#panel #verses [aria-pressed=true]{color:var(--ink);background:#3a070c0f}
+#verses [aria-pressed=true] b{background:var(--red);border-color:var(--red);color:#fff}
+#panel .go{background:var(--fir);color:#fff;font-size:20px;padding:12px 28px}
+#panel .go:hover{background:#0c3b2a}
+/* scene */
+#stage{position:fixed;inset:0;background:var(--red);display:flex;flex-direction:column;overflow:hidden}
+#top{display:flex;justify-content:space-between;gap:20px;padding:2.2vh 4vw 0;font-size:clamp(16px,1.7vw,32px);font-weight:700;z-index:2}
+#view{flex:1;position:relative;overflow:hidden;-webkit-mask:linear-gradient(#0000,#000 9%,#000 80%,#0000);mask:linear-gradient(#0000,#000 9%,#000 80%,#0000)}
+#lines{position:absolute;inset:0 4vw auto;text-align:center;font-weight:800;font-size:min(4.7vw,8.6vh);line-height:1.2;transition:transform .55s cubic-bezier(.3,.7,.3,1)}
+#lines p{margin:0;padding:.3em 0;opacity:.62;transition:opacity .4s}
+#lines p.now{opacity:1}
+#lines p.past{opacity:.25}
+#lines .w{white-space:nowrap}
+#lines i{font-style:normal}
+#lines i.on{color:var(--sun)}
+#lines h3{font:400 .5em "Young Serif",Georgia,serif;margin:1.1em 0 .2em}
+#star{position:absolute;left:0;top:0;width:.5em;height:.5em;margin:-.13em 0 0 -.25em;fill:var(--sun);transition:transform .16s ease-out}
+#count{position:absolute;left:0;right:0;bottom:5vh;text-align:center;font:400 min(7vw,12vh)/1 "Young Serif",Georgia,serif;color:var(--sun);z-index:2}
+#bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:10px 16px 16px;background:var(--deep);transition:opacity .4s}
+#bar.idle{opacity:.28}
+#bar span{display:inline-flex;align-items:center;gap:4px;padding:0 6px;font-weight:700;font-size:15px}
+#end{position:absolute;inset:0;background:var(--red);display:grid;place-content:center;justify-items:center;gap:22px;text-align:center;padding:24px;z-index:3}
+#end h2{font-size:clamp(34px,6vw,96px)}
+#end svg{width:min(24vh,220px)}
+#end button{font-size:22px;padding:14px 28px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}header svg{width:60px}#panel{padding:18px}#bar{gap:5px}#bar button{padding:6px 10px}}
+@media(max-height:480px){#bar{padding:4px}#bar span.opt{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="heart" viewBox="0 0 100 100"><g transform="rotate(-45 50 50)">
+<path d="M26 32v42h42V32a21 21 0 0 0-42 0z" fill="#fff8f1"/><path d="M26 32h42a21 21 0 0 1 0 42H26z" fill="#12503a"/>
+<g fill="#fff8f1"><path d="M26 32h10.5v10.5H26zM47 32h10.5v10.5H47zM36.5 42.5H47V53H36.500zM57.500 42.500H68V53H57.500zM26 53h10.500v10.500H26zM47 53h10.500v10.500H47zM36.500 63.500H47V74H36.500zM57.500 63.500H68V74H57.500z"/></g></g></symbol>
+</defs></svg>
+
+<div class="wrap" id="home">
+<header><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#heart"/></svg>
+<div><h1>Rundt om træet</h1><p>Vælg en sang, vælg vers, og syng med på skærmen.</p></div></header>
+<p id="nojs" style="background:#fff8f1;color:#3a070c;border-radius:14px;padding:20px;font-size:20px">Sangene kan ikke vises her. Åbn siden i Safari i stedet for den vedhæftede fil:<br><a style="color:#a50f1e;font-weight:700;overflow-wrap:anywhere" href="https://mic4mac.github.io/julesange/">https://mic4mac.github.io/julesange/</a></p>
+<main hidden>
+<nav id="songs" aria-label="Sange"></nav>
+<section id="panel">
+<h2 id="title"></h2><p id="by"></p>
+<div class="row" id="presets"></div>
+<div class="row" style="margin-top:14px"><button class="go" id="start">Syng nu</button>
+<label class="row">Lyd <select id="inst"><option value="klaver">Klaver</option><option value="orgel">Orgel</option><option value="klokker">Klokkespil</option></select></label></div>
+<div id="verses"></div>
+</section>
+</main>
+</div>
+
+<div id="stage" hidden>
+<div id="top"><span id="sname"></span><span id="sverse"></span></div>
+<div id="view"><div id="lines"></div></div>
+<div id="count"></div>
+<div id="bar">
+<button id="back">Sange</button><button id="prev">Forrige vers</button><button id="pause">Pause</button><button id="next">Næste vers</button><button id="last">Hop til sidste vers</button>
+<span class="opt">Tempo <button id="slow" aria-label="Langsommere">−</button><output id="tempo">100 %</output><button id="fast" aria-label="Hurtigere">+</button></span>
+<span class="opt">Toneart <button id="low" aria-label="Dybere">−</button><output id="key">0</output><button id="high" aria-label="Højere">+</button></span>
+<button id="full">Fuld skærm</button>
+</div>
+<div id="end" hidden><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#heart"/></svg><h2 id="endt"></h2><div class="row" style="justify-content:center"><button id="again">Syng den igen</button><button id="home2">Tilbage til sangene</button></div></div>
+</div>
+
+<script id="songdata">
+// Noder: én streng pr. tekstlinje. Længde 1 = fjerdedel. (A B) = flere toner på én stavelse. "D7" = akkord.
+// Tekst: tom linje mellem vers. "-" tvinger stavelsesdeling, "_" holder stavelsen én tone mere.
+const SONGS=[
+{id:'hojt',t:'Højt fra træets grønne top',by:'Peter Faber 1848 · Emil Horneman',key:'D',bar:4,pulse:1,bpm:100,dance:1,m:[
+'"D"F/ A/ "A7"G/ E/ "D"F/ d/ A','"G"B/ A/ "D"F/ D/ "A7"E "D"F','"A"E/ A/ c/ E/ "E"E3/4 D/4 "A"C','"A"C/ E/ A/ C/ "E"B, "A"A,',
+'"G"B,/ C/ "D"D/ F/ "A7"A3/4 G/4 "D"F','"D7"E/ F/ "G"G/ B/ "D7"d3/4 =c/4 "G"B','"D"A/ d/ "G"B/ G/ "A7"E "D"F','"Em"G/ B/ G/ E/ "A7"C "D"D'],
+v:`Højt fra træ-ets grønne top
+stråler juleglansen,
+spillemand, spil lystigt op,
+nu begynder dansen.
+Læg nu smukt din hånd i min,
+ikke rør' ved den rosin!
+Først skal træ-et vises,
+siden skal det spises.
+
+Se, børnlil', nu går det godt,
+I forstår at trave,
+lad den lille Sine blot
+få sin julegave.
+Løs kun selv det røde bånd!
+Hvor du ryster på din hånd!
+Når du strammer garnet,
+kvæler du jo barnet.
+
+Peter har den gren så kær,
+hvorpå trommen hænger,
+hver gang han den kommer nær,
+vil han ikke længer.
+Hvad du ønsker, skal du få,
+når jeg blot kan stole på,
+at du ej vil tromme,
+før min sang er omme.
+
+Anna hun har ingen ro,
+før hun får sin pakke:
+fire alen merino
+til en vinterfrakke.
+Barn, du bli'r mig alt for dyr,
+men da du så propert syr,
+sparer vi det atter,
+ikke sandt, min datter?
+
+Denne fane, ny og god,
+giver jeg til Henrik,
+du er stærk, og du har mod,
+du skal være fænrik.
+Hvor han svinger fanen kækt!
+Børn, I skylder ham respekt;
+vid, det er en ære
+Dannebrog at bære.
+
+Træ-ets allerbedste sir
+skal min William have,
+på det blanke guldpapir
+må du gerne gnave.
+Vær forsigtig og giv agt,
+indenfor er noget lagt,
+som du ej må kramme,
+det er til din amme.
+
+O, hvor den er blød og rar,
+sikken dejlig hu-e!
+Den skal sikre bedstefar
+imod frost og snu-e.
+Lotte hun kan være stolt,
+tænk jer, hun har garnet holdt!
+Det kan Hanne ikke,
+hun kan bare strikke!
+
+Børn, nu er jeg blevet træt,
+og I får ej mere,
+moder er i køkkenet,
+nu skal hun traktere.
+Derfor får hun denne pung,
+løft engang, hvor den er tung!
+Julen varer længe,
+koster mange penge.`},
+{id:'nu',t:'Nu er det jul igen',by:'Folkelig dansevise · bliver hurtigere for hver runde',key:'G',bar:3,pulse:1,bpm:138,dance:1,gap:0,rounds:4,speed:.09,m:[
+'"G"G/ G/4 G/4 G/ D/ B,/','D/ G/ G/4 G/4 G/ D/ B,/','D/ G3/4 F/4 G/ A/ B/4 B/4 c/ "D7"d d2',
+'"G"G/ G/4 G/4 G/ D/ B,/','D/ G/ G/4 G/4 G/ D/ B,/','D/ G3/4 F/4 G/ A/ B/4 B/4 c/ "D7"d d2',
+'"C"c/ c/4 c/4 e/ c/ c','"G"B/ B/4 B/4 d/ B/ B/','B/ "D7"A3/4 B/4 c/ A/ E/ F/ A "G"G2',
+'"C"c/ c/4 c/4 e/ c/ c','"G"B/ B/4 B/4 d/ B/ B/','B/ "D7"A3/4 B/4 c/ A/ E/ F/ A "G"G2'],
+v:`Nu er det jul igen,
+og nu er det jul igen,
+og julen varer lige til påske.
+Nu er det jul igen,
+og nu er det jul igen,
+og julen varer lige til påske.
+Nej, det er ikke sandt,
+nej, det er ikke sandt,
+for ind imellem kommer fasten.
+Nej, det er ikke sandt,
+nej, det er ikke sandt,
+for ind imellem kommer fasten.`},
+{id:'sikken',t:'Sikken voldsom trængsel og alarm',by:'Peter Faber 1848',key:'D',bar:3,pulse:1,bpm:126,dance:1,m:[
+'"D"D/ E/ F/ A/ "A7"G/ E/ "D"A F d','"D"D/ E/ F/ A/ "A7"G/ E/ "D"F E D','"D"D/ E/ F/ A/ "A7"G/ E/ "D"A F d','"A"c/ B/ A/ E/ "E7"^G/ E/ "A"A E A,',
+'"A7"G/ F/ E/ B/ A/ G/ "D"F d A','"A7"G/ F/ E/ B/ A/ G/ "D"F d A','"D7"F/ A/ G/ F/ E/ D/ "G"G A B','"D"A/ d/ F/ A/ D/ F/ "A7"A (E3/4 F/4) "D"D',
+'"D"D F "A"A "Bm"d c "G"B','"D"A/ A/ B/ B/ "G"G/ G/ "D"F (G "A"E) "D"D','F "A"A "Bm"d c "G"B','"D"A/ A/ B/ B/ "G"G/ G/ "D"F (G "A"E) "D"D3'],
+v:`Sikken voldsom trængsel og alarm,
+det er koldt, og man må gå sig varm.
+Lygten tændes klokken fire alt,
+det skal være aften med gevalt.
+Midt på gaden sælges træ'r og frugt,
+se butikken, hvor den stråler smukt!
+Varer kan man få i tusindvis,
+tænk dem bare: under indkøbspris.
+Pris, pris, pris, pris, pris, pris,
+tænk dem bare: under indkøbspris,
+pris, pris, pris, pris, pris,
+tænk dem bare: under indkøbspris!
+
+Håndværksmanden han må holde her,
+kunstneren har også sit besvær.
+Og hans værker spredes vidt omkring,
+takket være Hornemann og Bing!
+Man af kundskabsvæsnet daglig ser,
+at po-eterne bli'r fler og fler.
+Selv min lille bly forfrosne fugl
+kvidrer med i dag, for det er jul.
+Jul, jul, jul, jul, jul, jul,
+kvidrer med i dag, for det er jul,
+jul, jul, jul, jul, jul,
+kvidrer med i dag, for det er jul.
+
+Pyntet smukt af en usynlig hånd
+står nu træ-et der med lys og bånd.
+Døren åbnes, og man strømmer ind,
+kredsen sluttes med begejstret sind.
+Børnene de hopper rask af sted,
+bedstefader han er også med,
+lad os tage del i deres sang,
+brødre, vi var også børn engang.
+Gang, gang, gang, gang, gang, gang,
+brødre, vi var også børn engang,
+gang, gang, gang, gang, gang,
+brødre, vi var også børn engang.
+
+Jule-aften, o hvor er du sød,
+så skal alle folk ha' risengrød,
+æbleskiven bliver flittigt vendt,
+gåsestegen er til bag'ren sendt.
+Bonden sidder tidligt ved sit fad,
+sikken Guds velsignelse af mad,
+lænkehunden selv får dobbelt sul,
+den skal også vide, det er jul.
+Jul, jul, jul, jul, jul, jul,
+den skal også vide, det er jul,
+jul, jul, jul, jul, jul,
+den skal også vide, det er jul.
+
+Når man ikke er en doven krop,
+står man julemorgen tidligt op.
+Klokken kimer, gaden er så glat,
+kirken lyser i den stille nat.
+Indenfor er sang og festlig fred,
+og man føler sig så vel derved,
+allerhelst når præk'nen ikke du'r,
+thi så får man sig en lille lur.
+Lur, lur, lur, lur, lur, lur,
+thi så får man sig en lille lur,
+lur, lur, lur, lur, lur,
+thi så får man sig en lille lur.
+
+Op ad dagen går man by-en rundt,
+trækker vejret lidt, det er så sundt.
+Alle folk er i den ny-e stads,
+men om aftnen er der fint kalas.
+Gud velsigne den, som først opfandt
+det at lege jul og give pant.
+Unge pige, lad os lege skjul,
+giv mig kun et kys, det er jo jul.
+Jul, jul, jul, jul, jul, jul,
+giv mig kun et kys, det er jo jul,
+jul, jul, jul, jul, jul,
+giv mig kun et kys, det er jo jul.
+
+Du som skænkte os den skønne fest,
+hvad der båder os, det ved du bedst,
+dog har jeg det håb, at før jeg dør
+du ej nægter mig en vis favør:
+Drej kun universet helt omkring,
+vend kun op og ned på alle ting,
+jorden med, thi den er falsk og hul,
+rør blot ikke ved min gamle jul.
+Jul, jul, jul, jul, jul, jul,
+rør blot ikke ved min gamle jul,
+jul, jul, jul, jul, jul,
+rør blot ikke ved min gamle jul.`},
+{id:'busk',t:'Så går vi rundt om en enebærbusk',by:'Folkelig sangleg · med fagter',key:'G',bar:2,pulse:1,bpm:92,dance:1,gap:2,m:(a=>[...a,...a])([
+'"G"d/ d/4 e/4 d/ d/4 e/4 d/ d/4 c/4 B','"D7"c/ c/4 B/4 A','"G"d/ d/4 c/4 B','"G"d/ d/4 e/4 d/ d/4 e/4 d/ d/4 c/4 "Em"B','"Am"c/ A/ "D"d/ F/ "D7"A "G"G']),
+v:[['mandag','vasker vort tøj'],['tirsdag','skyller vort tøj'],['onsdag','tørrer vort tøj'],['torsdag','ruller vort tøj'],['fredag','stryger vort tøj'],['lørdag','skurer vort gulv'],['søndag','til kirke går']].map(([d,h])=>`Så går vi rundt om en enebærbusk,
+enebærbusk,
+enebærbusk,
+så går vi rundt om en enebærbusk,
+tidlig ${d} morgen.
+Så gør vi såd'n, når vi ${h},
+${h=='til kirke går'?'til kirke går':h},
+${h},
+så gør vi såd'n, når vi ${h},
+tidlig ${d} morgen.`).join('\n\n')},
+{id:'barn',t:'Et barn er født i Betlehem',by:'N.F.S. Grundtvig 1820 · middelaldersalme',key:'F',bar:4,pulse:1,bpm:100,m:[
+'C "F"F C F "C"G "F"(A/ B/) (A/ G/) F2','"C"c2 "C7"B2 "F"A2 z','"Bb"B "F"A G F "C"E "Bb"G F D2 z','C "F"F G A2 z','A "Bb"F2 "C"E2 "F"F3'],
+v:`Et barn er født i Betlehem,
+Betlehem,
+thi glæder sig Jerusalem.
+Halleluja,
+halleluja!
+
+En fattig jomfru sad i løn,
+sad i løn,
+og fødte himlens kongesøn.
+Halleluja,
+halleluja!
+
+Han lagdes i et krybberum,
+krybberum,
+Guds engle sang med fryd derom.
+Halleluja,
+halleluja!
+
+Og østens vise ofred der,
+ofred der,
+guld, røgelse og myrra skær.
+Halleluja,
+halleluja!
+
+Forvunden er nu al vor nød,
+al vor nød,
+os er i dag en frelser fød.
+Halleluja,
+halleluja!
+
+Guds kære børn vi blev på ny,
+blev på ny,
+skal holde jul i himmelby.
+Halleluja,
+halleluja!
+
+På stjernetæpper lyseblå,
+lyseblå,
+skal glade vi til kirke gå.
+Halleluja,
+halleluja!
+
+Guds engle der os lære brat,
+lære brat,
+at synge, som de sang i nat.
+Halleluja,
+halleluja!
+
+Da vorde engle vi som de,
+vi som de,
+Guds milde ansigt skal vi se.
+Halleluja,
+halleluja!
+
+Ham være pris til evig tid,
+evig tid,
+for frelser bold og broder blid!
+Halleluja,
+halleluja!`},
+{id:'kimernu',t:'Det kimer nu til julefest',by:'N.F.S. Grundtvig 1817 · C. Balle 1850',key:'C',tr:2,bar:3,pulse:3,bpm:120,m:[
+'E "C"E2 E C2 E "G"(G3/2 A/) G "C"E2','"Am"E "Dm"F2 "G"D "C"E2 "D7"(C/ D/) "C"(E3/2 F/) E "G"D2','D (D E) F "C"E2 E "G"(D E) F "C"E2','G "Am"c2 E "Dm"(D3/2 E/) F "C"C2 "G7"(B,/ D/) "C"C2'],
+v:`Det kimer nu til julefest,
+det kimer for den høje gæst,
+som steg til lave hytter ned
+med nytårsgaver: fryd og fred.
+
+O, kommer med til Davids by,
+hvor engle sjunger under sky,
+o, ganger med på marken ud,
+hvor hyrder hører nyt fra Gud!
+
+Og lad os gå med stille sind
+som hyrderne til barnet ind,
+med glædestårer takke Gud
+for miskundhed og nådesbud!
+
+O Jesus, verden vid og lang
+til vugge var dig dog for trang,
+for ringe, om med guld tilredt
+og perlestukken, silkebredt.
+
+Men verdens ære, magt og guld
+for dig er ikkun støv og muld,
+i krybben lagt, i klude svøbt,
+et himmelsk liv du har mig købt.
+
+Velan, min sjæl, så vær nu glad,
+og hold din jul i Davids stad,
+ja, pris din Gud i allen stund
+med liflig sang af hjertens grund!
+
+Ja, sjunge hver, som sjunge kan:
+Nu tændtes lys i skyggers land,
+og ret som midnatshanen gol,
+blev Jakobs stjerne til en sol!
+
+Nu kom han, patri-arkers håb,
+med flamme-ord og himmeldåb,
+og barnet tyder nu i vang,
+hvad David dunkelt så og sang.
+
+Kom, Jesus, vær min hyttegæst,
+hold selv i os din julefest,
+da skal med Davidsharpens klang
+dig takke højt vor nytårssang!`},
+{id:'glade',t:'Glade jul, dejlige jul',by:'B.S. Ingemann 1850 · Franz Gruber 1818',key:'Bb',bar:3,pulse:1.5,bpm:66,m:[
+'"Bb"(F3/4 G/4) F/ D3/2 F3/4 G/4 F/ D3/2','"F7"c c/ A A/ "Bb"B B/ F3/2','"Eb"G G/ B3/4 A/4 G/ "Bb"F3/4 G/4 F/ D3/2','"Eb"G G/ B3/4 A/4 G/ "Bb"(F3/4 G/4) F/ D3/2','"F7"c c/ e3/4 c/4 A/ "Bb"B3/2 d z/','B/ F/ D/ "F7"F3/4 E/4 C/ "Bb"B,3/2 z3/2'],
+v:`Glade jul, dejlige jul,
+engle daler ned i skjul!
+Hid de flyver med paradisgrønt,
+hvor de ser, hvad for Gud er kønt,
+lønlig iblandt os de går,
+lønlig iblandt os de går.
+
+Julefred, evige fred,
+hellig sang med himmelsk lyd!
+Det er englene, hyrderne så,
+dengang Herren i krybben lå,
+evig er englenes sang,
+evig er englenes sang.
+
+Fred på jord, fryd_ på jord,
+Jesusbarnet blandt os bor!
+Engle sjunger om barnet så smukt,
+han har Himmerigs dør oplukt,
+salig er englenes sang,
+salig er englenes sang.
+
+Salig fred, him_melsk fred
+toner julenat herned!
+Engle bringer til store og små
+bud om ham, som i krybben lå;
+fryd dig, hver sjæl han har frelst,
+fryd dig, hver sjæl han har frelst!`},
+{id:'jorden',t:'Dejlig er jorden',by:'B.S. Ingemann 1850 · melodi fra Schlesien',key:'C',tr:2,bar:4,pulse:2,bpm:84,m:[
+'"C"C2 "Am"C C "Dm"(D "G"B,) "C"C2','"C"E E "Am"E E "Dm"(F "G"D) "C"E2','"C"G2 "F"(c A) "C"G2 "G7"F "C"E "Dm"F2 "Am"E2 "G"D4','"A7"G2 A G "Dm"(G E) F2','"G7"F2 G F "C"(F D) E','E "Am"E E "C"G "Dm"F "C"E2 "G7"D2 "C"C4'],
+v:`Dejlig er jorden,
+prægtig er Guds himmel,
+skøn er sjælenes pilgrimsgang!
+Gennem de fagre
+riger på jorden
+gå vi til paradis med sang!
+
+Tider skal komme,
+tider skal henrulle,
+slægt skal_ følge slægters gang.
+Aldrig forstummer
+tonen fra himlen
+i sjælens glade pilgrimssang.
+
+Englene sang den
+først for markens hyrder,
+skønt fra_ sjæl til sjæl det lød:
+Fred over jorden!
+Menneske, fryd dig,
+os er en evig frelser fød!`},
+{id:'klokker',t:'Kimer, I klokker',by:'N.F.S. Grundtvig 1856 · Henrik Rung 1857',key:'C',tr:2,bar:4,pulse:2,bpm:132,m:[
+'"C"E2 "G"E D "C"C2 "G"C D "C"E2 "Am"E F "C"G2 E c "Am"c4 "Em"B4','"F"A2 c A "C"G2 E C "G"C2 B, D "Em"G2 E B "D"A4 "G"G4','"G7"F4 "C"E2 G2 "G"D4','"C"(E c) "Am"B A "D7"(A G) G ^F "G"G4','"F"A2 B c "C"c2 E F "G7"D4 "C"C4'],
+v:`Kimer, I klokker, ja, kimer før dag i det dunkle!
+Tindrer, I stjerner, som englenes øjne kan funkle!
+Fred kom til jord,
+Himmelens fred med Guds ord.
+Æren er Guds i det høje!
+
+Julen er kommen med solhverv for hjerterne bange,
+jul med Gudsbarnet i svøb under englenes sange,
+kommer fra Gud,
+bringer os glædskabens bud.
+Æren er Guds i det høje!
+
+Synger og danser og klapper i eders småhænder,
+menneskebørnene alle til jorderigs ender!
+Født er i dag
+barnet til Guds velbehag.
+Æren er Guds i det høje!`},
+{id:'bud',t:'Julen har bragt velsignet bud',by:'B.S. Ingemann 1839 · C.E.F. Weyse 1841',key:'D',bar:3,pulse:1.5,bpm:84,m:[
+'"D"F/ D/ F/ A F/ "G"D E/ "D"F','D/ "G"B B/ "D"A3/4 G/4 F/ "A"E3/2 A,','A/ "D"F/ D/ F/ A F/ "G"D E/ "D"F','A/ "A"E3/4 F/4 E/ (A3/4 ^G/4) A/ "E"B3/2 "A"A z/',
+'"A7"E3/4 D/4 E/ "D"F F/ "Em"G "A"E/ "D"F','D/ "G"G F/ "E"E3/4 F/4 E/ "A"E3/2 A,','A/ "D"A/ F/ G/ A F/ "A"(E/ G/) F/ E','A/ "D"F/ G/ "G"B/ "D"(A3/4 G/4) F/ "D"(F "A"E/) "D"D z/'],
+v:`Julen har bragt velsignet bud;
+nu glædes gamle og unge:
+hvad englene sang i verden ud,
+nu alle små børn skal sjunge.
+Grenen fra livets træ står skønt
+med lys som fugle på kviste.
+Det barn, som sig glæder fromt og kønt,
+skal aldrig den glæde miste.
+
+Glæden er jordens gæst i dag
+med himmelkongen den lille.
+Du fattige spurv, flyv ned fra tag
+med du-en til julegilde.
+Dans, lille barn på moders skød,
+en dejlig dag er oprunden;
+i dag blev vor kære Frelser fød
+og paradisvejen funden.
+
+Frelseren selv var barn som vi,
+i dag han lå i sin vugge.
+Den have, Guds engle flyve i,
+vil Jesus for os oplukke.
+Himmerigs konge blandt os bor,
+han juleglæden os bringer.
+Han favner hver barnesjæl på jord
+og lover os englevinger.`},
+{id:'blaa',t:'Dejlig er den himmel blå',by:'N.F.S. Grundtvig 1853 · J.G. Meidell',key:'C',tr:2,bar:4,pulse:2,bpm:104,m:[
+'"C"C D E F G c G2','"F"A3/2 G/ F E "G"G G D2','"G7"D3/2 E/ F D "C"E3/2 F/ G E','"G7"D3/2 E/ F D "C"E3/2 F/ G E','"C"G c G E "G7"F D "C"E2','"C"G c G E "F"F2 "G"D2 "C"C4'],
+v:`Dejlig er den himmel blå,
+lyst det er at se derpå,
+hvor de gyldne stjerner blinke,
+hvor de smile, hvor de vinke
+os fra jorden op til sig,
+os fra jorden op til sig.
+
+Det var midt i julenat,
+hver en stjerne glimted mat,
+men med ét der blev at sku-e
+én så klar på himlens bu-e
+som en lille stjernesol,
+som en lille stjernesol.
+
+Når den stjerne lys og blid
+sig lod se ved midnatstid,
+var det sagn fra gamle dage,
+at en konge uden mage
+skulle fødes på vor jord,
+skulle fødes på vor jord.
+
+Vise mænd fra Østerland
+drog i verden ud på stand
+for den konge at oplede,
+for den konge at tilbede,
+som var født i samme stund,
+som var født i samme stund.
+
+De ham fandt i Davids hjem,
+de ham fandt i Betlehem,
+uden spir og kongetrone,
+der kun sad en fattig kone,
+vugged barnet i sit skød,
+vugged barnet i sit skød.
+
+Stjernen ledte vise mænd
+til vor Herre Kristus hen;
+vi har og en ledestjerne,
+og når vi den følger gerne,
+kommer vi til Jesus Krist,
+kommer vi til Jesus Krist.
+
+Denne stjerne lys og mild,
+som kan aldrig lede vild,
+er hans guddomsord det klare,
+som han os lod åbenbare
+til at lyse for vor fod,
+til at lyse for vor fod.`}
+];
+</script>
+<script id="engine">
+const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const KEYS={C:{},G:{F:1},D:{F:1,C:1},F:{B:-1},Bb:{B:-1,E:-1}};
+// Melodi: linjer af pladser (én pr. stavelse), hver med en eller flere toner
+function parseLine(s,key){
+  const slots=[],chords=[];let t=0,open=null;
+  for(const [,ch,par,acc,n,oct,num,den,close] of s.matchAll(/"([^"]+)"|(\()|(?:([_^=]?)([A-Ga-gz])([,']*)(\d*)(\/\d*)?)|(\))/g)){
+    if(ch){chords.push({t,ch});continue}
+    if(par){open={t,notes:[]};continue}
+    if(close){open.d=t-open.t;slots.push(open);open=null;continue}
+    const d=(+num||1)/(den?+den.slice(1)||2:1);
+    if(n!='z'){
+      const u=n.toUpperCase();
+      const p=60+PC[u]+(n!=u?12:0)+(acc=='^'?1:acc=='_'?-1:acc=='='?0:KEYS[key][u]||0)-12*(oct.split(',').length-1);
+      if(open)open.notes.push({t,d,p});else slots.push({t,d,notes:[{t,d,p}]});
+    }
+    t+=d;
+  }
+  return{slots,chords,len:t};
+}
+// Ord -> stavelser: [tekst, antal pladser]
+function syllables(word){
+  const out=[];
+  for(const part of word.match(/[^-_]*[-_]|[^-_]+/g)||[]){
+    const hold=part.endsWith('_'),w=part.replace(/[-_]$/,'');
+    if(!w)continue;
+    const runs=[...w.matchAll(/[aeiouyæøåé]+/gi)];
+    let from=0;
+    runs.forEach((r,i)=>{
+      let to=w.length;
+      if(i<runs.length-1){const a=r.index+r[0].length,b=runs[i+1].index;to=b-a<2?a:b-1}
+      out.push([w.slice(from,to),1]);from=to;
+    });
+    if(!runs.length){if(out.length)out[out.length-1][0]+=w;else out.push([w,0])}
+    if(hold)out[out.length-1][1]++;
+  }
+  return out;
+}
+const lineSyl=l=>l.split(' ').map(syllables);
+const versesOf=s=>{const v=s.v.split('\n\n').map(x=>x.split('\n'));return s.rounds?Array(s.rounds).fill(v[0]):v};
+const shown=l=>l.replace(/[-_]/g,'');
+function tune(s){
+  let t=0;const lines=s.m.map(m=>{const p=parseLine(m,s.key);p.at=t;t+=p.len;return p});
+  return{lines,len:t,pickup:s.id=='kimernu'||s.id=='barn'?1:0};
+}
+// Hele forløbet i sekunder ved 100 % tempo
+function build(s,sel){
+  const T=tune(s),V=versesOf(s),q0=60/s.bpm,ev=[],lines=[],heads=[],tr=s.tr||0;
+  const chordAt=(()=>{const c=T.lines.flatMap(l=>l.chords.map(c=>({t:c.t+l.at,ch:c.ch})));return t=>{let r=c[0];for(const x of c)if(x.t<=t+.001)r=x;return r.ch}})();
+  const changes=T.lines.flatMap(l=>l.chords.map(c=>c.t+l.at));
+  function comp(at,q,a,b){
+    const pts=new Set;
+    for(let t=T.pickup;t<b-.01;t+=s.pulse)if(t>=a-.01)pts.add(+t.toFixed(3));
+    if(!s.dance)for(const t of changes)if(t>=a&&t<b)pts.add(+t.toFixed(3));
+    const p=[...pts].sort((x,y)=>x-y);
+    p.forEach((t,i)=>{
+      const m=/^([A-G])([#b]?)(m?)(7?)/.exec(chordAt(t)),r=PC[m[1]]+(m[2]=='b'?-1:m[2]=='#'?1:0)+tr;
+      const tones=[0,m[3]?3:4,7,...(m[4]?[10]:[])],d=((p[i+1]??b)-t)*q;
+      const beat=Math.round((((t-T.pickup)%s.bar+s.bar)%s.bar)*100)/100,strong=beat<.01||s.bar==4&&beat==2;
+      const when=at+(t-a)*q;
+      if(!s.dance||strong)ev.push({t:when,d,p:36+((r%12)+12)%12+(s.dance&&beat==2?0:0),k:'bass'});
+      if(!s.dance||!strong||s.bar==2)tones.forEach((x,j)=>ev.push({t:when+(s.dance?0:j*.018),d:s.dance?d*.6:d,p:52+(((r+x-4)%12)+12)%12,k:'chord'}));
+    });
+  }
+  const mel=(at,q,L,off=0)=>L.slots.forEach(sl=>sl.notes.forEach(n=>ev.push({t:at+(n.t-off)*q,d:n.d*q,p:n.p+tr,k:'mel'})));
+  // forspil: sidste linje
+  const last=T.lines[T.lines.length-1];
+  mel(0,q0,last);comp(0,q0,last.at,T.len);
+  let bars=last.len;
+  // hold taktslag: afrund, så optakten falder rigtigt
+  const pad=x=>Math.ceil(x/s.bar-.001)*s.bar-x;
+  const lead=(T.len-last.at);
+  let t=(lead+pad(T.len))*q0;
+  const introEnd=t;
+  sel.forEach((vi,k)=>{
+    const q=q0/(1+(s.speed||0)*k),v={vi,t,first:lines.length};heads.push(v);
+    V[vi].forEach((txt,li)=>{
+      const L=T.lines[li],syl=[];let j=0;
+      const words=lineSyl(txt),total=words.flat().reduce((a,x)=>a+x[1],0);
+      words.forEach((w,wi)=>w.forEach(([x,n])=>{
+        const sl=L.slots[Math.min(j,L.slots.length-1)];
+        syl.push({x,w:wi,t:t+(L.at+sl.t)*q});j+=n;
+      }));
+      mel(t+L.at*q,q,L);
+      lines.push({syl,vi,k,t:syl[0].t,bad:total-L.slots.length,txt:shown(txt)});
+    });
+    comp(t,q,0,T.len);
+    v.end=t+T.len*q;
+    t+=(T.len+pad(T.len)+(k<sel.length-1?(s.gap??s.bar):0))*q;
+  });
+  ev.sort((a,b)=>a.t-b.t);
+  return{ev,lines,heads,introEnd,end:heads[heads.length-1].end+1.2,q0};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('jul.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('jul.'+k,JSON.stringify(v))}catch{}}};
+const by=id=>SONGS.find(s=>s.id==id);
+let cur=by(store.get('song','hojt'))||SONGS[0],picks=store.get('picks',{});
+let speed=1,keys=store.get('keys',{}),inst=store.get('inst','klaver');
+const all=s=>versesOf(s).map((_,i)=>i);
+const pick=s=>{const n=all(s).length,p=(picks[s.id]||all(s)).filter(i=>i<n);return p};
+
+/* --- startside --- */
+const label=(s,sel)=>{const n=all(s).length;if(s.rounds)return sel.length+(sel.length==1?' runde':' runder');return sel.length==n?'alle '+n+' vers':'vers '+sel.map(i=>i+1).join(', ')};
+function home(){
+  $('songs').innerHTML=SONGS.map(s=>`<button data-id="${s.id}" aria-pressed="${s==cur}"><span>${s.t}</span><small>${all(s).length} ${s.rounds?'runder':'vers'}</small></button>`).join('');
+  const sel=pick(cur),n=all(cur).length;
+  $('title').textContent=cur.t;$('by').textContent=cur.by;
+  const P=cur.rounds?[['1 runde',[0]],['2 runder',[0,1]],['3 runder',[0,1,2]],['4 runder',[0,1,2,3]]]
+    :[['Alle vers',all(cur)],['Første',[0]],['Sidste',[n-1]],['Første og sidste',[0,n-1]],...(n>4?[['De 3 første',[0,1,2]]]:[]),['Ingen',[]]];
+  $('presets').innerHTML=P.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+  $('presets').onclick=e=>{const b=e.target.closest('button');if(b)setPick(P[b.dataset.i][1])};
+  $('verses').hidden=!!cur.rounds;
+  $('verses').innerHTML=versesOf(cur).map((v,i)=>`<button data-i="${i}" aria-pressed="${sel.includes(i)}"><b>${i+1}</b><span>${shown(v[cur.id=='busk'?5:0])}</span></button>`).join('');
+  $('start').disabled=!sel.length;
+  $('start').textContent=sel.length?'Syng '+label(cur,sel):'Vælg mindst ét vers';
+  $('inst').value=inst;
+}
+function setPick(a){picks[cur.id]=[...a].sort((x,y)=>x-y);store.set('picks',picks);const y=$('verses').scrollTop;home();$('verses').scrollTop=y}
+$('songs').onclick=e=>{const b=e.target.closest('button');if(!b)return;cur=by(b.dataset.id);store.set('song',cur.id);home();$('verses').scrollTop=0;if(innerWidth<=820)$('panel').scrollIntoView({behavior:'smooth'})};
+$('verses').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,p=pick(cur);setPick(p.includes(i)?p.filter(x=>x!=i):[...p,i])};
+$('inst').onchange=e=>{inst=e.target.value;store.set('inst',inst)};
+$('start').onclick=()=>{play(cur,pick(cur))};
+
+/* --- lyd --- */
+let ac,master,wet,waves={},live=new Set;
+function audio(){
+  if(!ac){
+    try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+    ac=new(window.AudioContext||window.webkitAudioContext)();
+    const comp=ac.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;comp.connect(ac.destination);
+    master=ac.createGain();master.gain.value=.8;master.connect(comp);
+    const len=ac.sampleRate*1.9|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+    for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+    const cv=ac.createConvolver();cv.buffer=ir;wet=ac.createGain();wet.gain.value=.22;master.connect(cv);cv.connect(wet);wet.connect(comp);
+    const w=(...a)=>ac.createPeriodicWave(new Float32Array([0,...a.map(()=>0)]),new Float32Array([0,...a]));
+    waves={klaver:w(1,.5,.28,.16,.1,.06,.03),orgel:w(1,.75,.35,.5,.08,.2,0,.22),bass:w(1,.45,.15,.05)};
+  }
+  ac.resume();
+}
+function voice(e,when,rate){
+  const f=440*2**((e.p+(keys[song.id]||0)-69)/12),d=Math.max(.08,e.d/rate),mel=e.k=='mel',org=inst=='orgel',bell=inst=='klokker'&&mel;
+  const vol={mel:.34,chord:.055,bass:.17}[e.k]*(org?.62:1),g=ac.createGain(),o=[];
+  const add=(mult,wave,to=g)=>{const x=ac.createOscillator();if(wave)x.setPeriodicWave(wave);x.frequency.value=f*mult;x.connect(to);x.start(when);o.push(x)};
+  let stop;
+  if(org){
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.035);g.gain.setValueAtTime(vol,when+Math.max(.04,d-.05));g.gain.linearRampToValueAtTime(0,when+d+.05);stop=when+d+.1;
+    add(1,waves[e.k=='bass'?'bass':'orgel']);
+  }else{
+    const tail=bell?1.6:.25,dec=bell?1.1:Math.max(.7,2.4-(e.p-48)*.03);
+    g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.006);g.gain.setTargetAtTime(mel&&!bell?vol*.28:0,when+.006,dec*.42);
+    g.gain.setTargetAtTime(0,when+d*(bell?1:.94),tail*.35);stop=when+d+tail*1.8;
+    if(bell){add(1);add(2);const h=ac.createGain();h.gain.value=.25;h.connect(g);add(4.07,null,h);add(1,waves.klaver,h)}
+    else{add(1,waves[e.k=='bass'?'bass':'klaver']);if(mel){const h=ac.createGain();h.gain.value=.4;h.connect(g);add(1.003,waves.klaver,h)}}
+  }
+  g.connect(master);
+  const v={g,o};live.add(v);o.forEach(x=>x.stop(stop));o[0].onended=()=>{live.delete(v);g.disconnect()};
+}
+function hush(){for(const v of live){try{v.g.gain.cancelScheduledValues(0);v.g.gain.setTargetAtTime(0,ac.currentTime,.03);v.o.forEach(x=>x.stop(ac.currentTime+.15))}catch{}}live.clear()}
+
+/* --- afspilning --- */
+let song,sel,S,anchorT=0,anchorP=0,idx=0,timer,raf,paused=false,lineNow=-2,els=[],lock,sung=0;
+const pos=()=>anchorP+(ac.currentTime-anchorT)*speed;
+function seek(p){hush();anchorP=p;anchorT=ac.currentTime+.12;idx=S.ev.findIndex(e=>e.t>=p-.001);if(idx<0)idx=S.ev.length;sung=0;els.flat().forEach(x=>x.classList.remove('on'))}
+function pump(){if(paused||!S)return;const lim=pos()+.35*speed;while(idx<S.ev.length&&S.ev[idx].t<lim){const e=S.ev[idx++];voice(e,Math.max(ac.currentTime,anchorT+(e.t-anchorP)/speed),speed)}}
+function play(s,v){
+  audio();clearInterval(timer);cancelAnimationFrame(raf);hush();
+  song=s;sel=v;S=build(s,v);speed=1;paused=false;lineNow=-2;
+  $('home').hidden=true;$('stage').hidden=false;$('end').hidden=true;$('pause').textContent='Pause';
+  $('sname').textContent=s.t;
+  const box=$('lines');box.innerHTML='';els=[];
+  S.lines.forEach((l,i)=>{
+    const h=S.heads.find(h=>h.first==i);
+    if(h){const e=document.createElement('h3');e.textContent=(s.rounds?'Runde ':'Vers ')+(h.vi+1);box.append(e)}
+    const p=document.createElement('p');const a=[];let w,wi=-1;
+    l.syl.forEach(y=>{if(y.w!=wi){if(w)p.append(' ');w=document.createElement('span');w.className='w';p.append(w);wi=y.w}const n=document.createElement('i');n.textContent=y.x;w.append(n);a.push(n)});
+    box.append(p);els.push(a);l.el=p;
+  });
+  box.insertAdjacentHTML('beforeend','<svg id="star" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l3.200 7.300 7.900.700-6 5.200 1.900 7.800L12 17.800 5 22l1.900-7.800-6-5.200 7.900-.700z"/></svg>');
+  seek(0);opts();timer=setInterval(pump,60);pump();frame();wake();nudge();
+}
+function frame(){
+  raf=requestAnimationFrame(frame);if(paused)return;
+  const p=pos()-(ac.outputLatency||0)*speed;
+  let i=-1;while(i+1<S.lines.length&&S.lines[i+1].t<=p+.45)i++;
+  const j=Math.max(i,0);
+  if(i!=lineNow){lineNow=i;S.lines.forEach((l,k)=>l.el.className=k==j?'now':k<j?'past':'');scroll(j);
+    const h=S.heads[S.lines[j].k];$('sverse').textContent=(song.rounds?'Runde ':'Vers ')+(h.vi+1)+(sel.length>1?` (${S.lines[j].k+1} af ${sel.length})`:'')}
+  let star=null;
+  for(let k=Math.max(0,j-1);k<=j;k++)S.lines[k].syl.forEach((y,n)=>{const on=y.t<=p+.03;els[k][n].classList.toggle('on',on);if(on)star=els[k][n]});
+  if(!star||star.parentNode.parentNode!=S.lines[j].el)star=els[j][0];
+  $('star').style.transform=`translate(${star.offsetLeft+star.offsetWidth/2}px,${star.offsetTop}px)`;
+  // nedtælling før hvert vers
+  const h=S.heads.find(h=>S.lines[h.first].t>p),left=h?(S.lines[h.first].t-p):9,b=song.pulse>1.6?S.q0:S.q0*Math.max(1,song.pulse);
+  const prevEnd=h?(S.heads[S.heads.indexOf(h)-1]?.end??0):0,n=Math.ceil(left/b);
+  $('count').textContent=h&&p>=prevEnd-.05&&n<=(S.heads.indexOf(h)?3:4)?n:h==S.heads[0]?'Forspil':'';
+  if(p>S.end)finish();
+}
+function scroll(j){const e=S.lines[j].el;$('lines').style.transform=`translateY(${$('view').clientHeight*.36-e.offsetTop-e.offsetHeight/2}px)`}
+function finish(){
+  cancelAnimationFrame(raf);clearInterval(timer);$('end').hidden=false;$('count').textContent='';
+  $('endt').textContent='Flot sunget!';$('home2').focus();
+}
+function close(){clearInterval(timer);cancelAnimationFrame(raf);if(ac){hush();ac.resume()}S=null;paused=false;$('stage').hidden=true;$('home').hidden=false;lock?.release?.().catch(()=>{});lock=null;if(document.fullscreenElement)document.exitFullscreen();home()}
+async function toggle(){if(!S||!$('end').hidden)return;paused=!paused;$('pause').textContent=paused?'Fortsæt':'Pause';if(paused)await ac.suspend();else await ac.resume()}
+async function jump(k){if(!S||!$('end').hidden)return;if(paused)await toggle();const h=S.heads[Math.max(0,Math.min(k,S.heads.length-1))];lineNow=-2;const t0=h.t-(k>0?S.q0*(song.bar>3?4:3):0);seek(Math.max(0,k<=0?S.introEnd-S.q0*3:t0));
+  // spil ikke halen af det forrige vers
+  while(idx<S.ev.length&&S.ev[idx].t<h.t-.01)idx++}
+const nowK=()=>S.lines[Math.max(0,lineNow)].k;
+const next=()=>S&&nowK()<S.heads.length-1&&jump(nowK()+1),prev=()=>S&&jump(pos()-S.heads[nowK()].t>4?nowK():nowK()-1);
+function rate(d){const p=pos();speed=Math.min(1.5,Math.max(.6,+(speed+d).toFixed(2)));anchorP=p;anchorT=ac.currentTime;opts()}
+function trans(d){keys[song.id]=Math.max(-6,Math.min(6,(keys[song.id]||0)+d));store.set('keys',keys);opts()}
+function opts(){$('tempo').textContent=Math.round(speed*100)+' %';const k=keys[song.id]||0;$('key').textContent=k>0?'+'+k:k;$('last').hidden=sel.length<3}
+async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
+let idle;function nudge(){$('bar').classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>$('bar').classList.add('idle'),3500)}
+addEventListener('pointermove',nudge);addEventListener('pointerdown',nudge);
+$('back').onclick=$('home2').onclick=close;$('pause').onclick=toggle;$('next').onclick=next;$('prev').onclick=prev;$('last').onclick=()=>jump(S.heads.length-1);
+$('slow').onclick=()=>rate(-.05);$('fast').onclick=()=>rate(.05);$('low').onclick=()=>trans(-1);$('high').onclick=()=>trans(1);
+$('again').onclick=()=>play(song,sel);
+$('full').hidden=!document.documentElement.requestFullscreen;
+$('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+addEventListener('keydown',e=>{
+  if($('stage').hidden)return;
+  const a={ArrowRight:next,ArrowLeft:prev,ArrowUp:()=>rate(.05),ArrowDown:()=>rate(-.05),Escape:close}[e.key]||(e.key==' '&&$('end').hidden?toggle:null);
+  if(a&&S){if($('end').hidden||e.key=='Escape'){e.preventDefault();nudge();a()}}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S&&!paused){ac.resume();wake()}});
+addEventListener('resize',()=>S&&scroll(Math.max(0,lineNow)));
+home();
+$('nojs').hidden=true;document.querySelector('main').hidden=false;
+}
+</script>
+</body>
+</html>
