@@ -35,6 +35,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #verses{display:grid;gap:4px;margin:14px 0;max-height:min(44vh,430px);overflow:auto}
 #panel #verses button{display:flex;gap:14px;align-items:center;text-align:left;font-weight:500;background:none;padding:6px 10px;color:#6d4447}
+#verses small{margin-left:auto;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
 #verses b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:2px solid #b98d8f}
 #panel #verses [aria-pressed=true]{color:var(--ink);background:#3a070c0f}
 #verses [aria-pressed=true] b{background:var(--red);border-color:var(--red);color:#fff}
@@ -90,7 +91,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;
 </div>
 
 <div id="stage" hidden>
-<div id="top"><span id="sname"></span><span id="sverse"></span></div>
+<div id="top"><span id="sname"></span><span><span id="sverse"></span> · <span id="left" style="font-variant-numeric:tabular-nums"></span></span></div>
 <div id="view"><div id="lines"></div></div>
 <div id="count"></div>
 <div id="bar">
@@ -667,18 +668,21 @@ const pick=s=>{const n=all(s).length,p=(picks[s.id]||all(s)).filter(i=>i<n);retu
 
 /* --- startside --- */
 const label=(s,sel)=>{const n=all(s).length;if(s.rounds)return sel.length+(sel.length==1?' runde':' runder');return sel.length==n?'alle '+n+' vers':'vers '+sel.map(i=>i+1).join(', ')};
+const mmss=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const dur=(s,sel)=>mmss(build(s,sel).end);
+const verseDur=s=>{const h=build(s,[0]).heads[0];return mmss(h.end-h.t)};
 function home(){
-  $('songs').innerHTML=SONGS.map(s=>`<button data-id="${s.id}" aria-pressed="${s==cur}"><span>${s.t}</span><small>${all(s).length} ${s.rounds?'runder':'vers'}</small></button>`).join('');
+  $('songs').innerHTML=SONGS.map(s=>`<button data-id="${s.id}" aria-pressed="${s==cur}"><span>${s.t}</span><small>${all(s).length} ${s.rounds?'runder':'vers'} · ${dur(s,all(s))}</small></button>`).join('');
   const sel=pick(cur),n=all(cur).length;
   $('title').textContent=cur.t;$('by').textContent=cur.by;
   const P=cur.rounds?[['1 runde',[0]],['2 runder',[0,1]],['3 runder',[0,1,2]],['4 runder',[0,1,2,3]]]
     :[['Alle vers',all(cur)],['Første',[0]],['Sidste',[n-1]],['Første og sidste',[0,n-1]],...(n>4?[['De 3 første',[0,1,2]]]:[]),['Ingen',[]]];
   $('presets').innerHTML=P.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
   $('presets').onclick=e=>{const b=e.target.closest('button');if(b)setPick(P[b.dataset.i][1])};
-  $('verses').hidden=!!cur.rounds;
-  $('verses').innerHTML=versesOf(cur).map((v,i)=>`<button data-i="${i}" aria-pressed="${sel.includes(i)}"><b>${i+1}</b><span>${shown(v[cur.id=='busk'?5:0])}</span></button>`).join('');
+  const vd=verseDur(cur);$('verses').hidden=!!cur.rounds;
+  $('verses').innerHTML=versesOf(cur).map((v,i)=>`<button data-i="${i}" aria-pressed="${sel.includes(i)}"><b>${i+1}</b><span>${shown(v[cur.id=='busk'?5:0])}</span><small>${vd}</small></button>`).join('');
   $('start').disabled=!sel.length;
-  $('start').textContent=sel.length?'Syng '+label(cur,sel):'Vælg mindst ét vers';
+  $('start').textContent=sel.length?'Syng '+label(cur,sel)+' · '+dur(cur,sel):'Vælg mindst ét vers';
   $('inst').value=inst;
 }
 function setPick(a){picks[cur.id]=[...a].sort((x,y)=>x-y);store.set('picks',picks);const y=$('verses').scrollTop;home();$('verses').scrollTop=y}
@@ -751,6 +755,7 @@ function frame(){
   const j=Math.max(i,0);
   if(i!=lineNow){lineNow=i;S.lines.forEach((l,k)=>l.el.className=k==j?'now':k<j?'past':'');scroll(j);
     const h=S.heads[S.lines[j].k];$('sverse').textContent=(song.rounds?'Runde ':'Vers ')+(h.vi+1)+(sel.length>1?` (${S.lines[j].k+1} af ${sel.length})`:'')}
+  const lt=mmss((S.end-p)/speed)+' tilbage';if($('left').textContent!=lt)$('left').textContent=lt;
   let star=null;
   for(let k=Math.max(0,j-1);k<=j;k++)S.lines[k].syl.forEach((y,n)=>{const on=y.t<=p+.03;els[k][n].classList.toggle('on',on);if(on)star=els[k][n]});
   if(!star||star.parentNode.parentNode!=S.lines[j].el)star=els[j][0];
