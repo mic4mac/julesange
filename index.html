@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <title>Rundt om træet</title>
 <meta name="claude:search" content="Dansk julekaraoke til tv: 11 klassiske julesange og salmer med musik og tekst, der lyser op stavelse for stavelse. Vælg sang, vers, tempo og toneart til dansen om juletræet. Rødt og hvidt udseende med flettet julehjerte.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:dark;--red:#a50f1e;--deep:#7c0914;--paper:#fff8f1;--ink:#3a070c;--sun:#ffd45c;--fir:#12503a}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;touch-action:pan-x pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 [hidden]{display:none!important}
 body{margin:0;background:var(--red);color:var(--paper);font:500 17px/1.45 Figtree,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 button,select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:10px;min-height:44px;padding:8px 16px;cursor:pointer;background:#ffffff24}
@@ -786,6 +787,9 @@ function trans(d){keys[song.id]=Math.max(-6,Math.min(6,(keys[song.id]||0)+d));st
 function opts(){$('tempo').textContent=Math.round(speed*100)+' %';const k=keys[song.id]||0;$('key').textContent=k>0?'+'+k:k;$('last').hidden=sel.length<3}
 async function wake(){try{lock=await navigator.wakeLock?.request('screen')}catch{}}
 let idle;function nudge(){$('bar').classList.remove('idle');clearTimeout(idle);idle=setTimeout(()=>$('bar').classList.add('idle'),3500)}
+for(const t of ['gesturestart','gesturechange'])document.addEventListener(t,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 addEventListener('pointermove',nudge);addEventListener('pointerdown',nudge);
 $('back').onclick=$('home2').onclick=close;$('pause').onclick=toggle;$('next').onclick=next;$('prev').onclick=prev;$('last').onclick=()=>jump(S.heads.length-1);
 $('slow').onclick=()=>rate(-.05);$('fast').onclick=()=>rate(.05);$('low').onclick=()=>trans(-1);$('high').onclick=()=>trans(1);
